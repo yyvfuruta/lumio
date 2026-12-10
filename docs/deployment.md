@@ -11,7 +11,7 @@ kubectl -n lumio create secret generic lumio-secrets --from-env-file=.env.k8s
 kubectl apply -k deploy/k8s/pvc
 ```
 
-Set the image tag to an available release or a locally published image before applying. Configure the PVC size/storage class for your cluster. The container runs as UID/GID 65532 with a read-only root filesystem; the volume must permit this user to write. `/tmp` has a separate ephemeral volume.
+Set the image tag to an available release or a locally published image before applying. Configure the PVC size/storage class for your cluster. The container runs as UID/GID 65532 with a read-only root filesystem; the volume must permit this user to write. `/tmp` has a separate ephemeral volume. Uploads spool one original file there before storing it, so allow enough node disk space for the largest permitted file. The base deployment leaves temporary-volume size and ephemeral-storage limits to the administrator. Configure ingress/proxy body-size limits and upload timeouts to match your Settings limit; the application does not impose a two-minute deadline on authenticated uploads.
 
 For buckets, edit `deploy/k8s/bucket/kustomization.yaml` to set your storage URL and add provider credentials to `lumio-secrets`. GCS credentials files can be mounted from a Secret; set `GOOGLE_APPLICATION_CREDENTIALS` to their mount path. Workload identity may require a Kubernetes service account and token projection appropriate to your provider. The base disables automatic service-account token mounting.
 

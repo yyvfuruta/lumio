@@ -104,3 +104,19 @@ func TestVideoToolLimits(t *testing.T) {
 		t.Fatalf("missing video tools: %v", err)
 	}
 }
+
+func TestPrepareHEVCVideo(t *testing.T) {
+	videoFixture(t, "mp4")
+	filename := filepath.Join(t.TempDir(), "hevc.mp4")
+	output, err := exec.Command("ffmpeg", "-nostdin", "-v", "error", "-f", "lavfi", "-i", "color=size=160x90:rate=1", "-t", "1", "-threads", "1", "-c:v", "libx265", "-x265-params", "pools=1:frame-threads=1", "-tag:v", "hvc1", filename).CombinedOutput()
+	if err != nil {
+		t.Fatalf("fixture: %v %s", err, output)
+	}
+	media, err := (Processor{}).Prepare(context.Background(), filename)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if media.Type != "video/mp4" || media.Width != 160 || media.Height != 90 || len(media.Thumbnail) == 0 {
+		t.Fatalf("invalid HEVC metadata: %+v", media)
+	}
+}

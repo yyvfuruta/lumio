@@ -94,7 +94,7 @@ func prepareVideo(ctx context.Context, filename, typ string) (preparedMedia, err
 		if videoIndex != -1 {
 			return preparedMedia{}, errImage
 		}
-		if typ == "video/mp4" && stream.Codec != "h264" || typ == "video/webm" && stream.Codec != "vp8" && stream.Codec != "vp9" && stream.Codec != "av1" {
+		if typ == "video/mp4" && stream.Codec != "h264" && stream.Codec != "hevc" || typ == "video/webm" && stream.Codec != "vp8" && stream.Codec != "vp9" && stream.Codec != "av1" {
 			return preparedMedia{}, errImage
 		}
 		if stream.Width <= 0 || stream.Height <= 0 || stream.Width > maxImagePixels/stream.Height {

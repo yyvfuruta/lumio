@@ -40,7 +40,7 @@ POST is used to create resources, GET to retrieve them, PATCH for partial metada
 
 Photo archives accept up to 1000 selected IDs, ignore duplicates, preserve original bytes, and disambiguate repeated filenames. The browser streams the ZIP directly from the returned URL. A missing/deleted selection returns `404` on creation or `409` before download; expired download URLs return `404`. Storage errors during streaming terminate the download instead of returning an apparently complete, partial ZIP.
 
-Video uploads use the same `photo` multipart field and routes. Supported formats are MP4 with H.264 video and optional AAC audio, and WebM with VP8/VP9/AV1 video and optional Opus/Vorbis audio. Files are validated using FFprobe; FFmpeg generates the JPEG thumbnail. Unsupported or invalid videos return `415`; missing server video tools return `503`. Originals and previews support HTTP byte ranges (`206`, or `416` for an unsatisfiable range), including `HEAD`, for browser playback and seeking. Originals are preserved without transcoding.
+Video uploads use the same `photo` multipart field and routes. Supported formats are MP4 with H.264 or H.265/HEVC video and optional AAC audio, and WebM with VP8/VP9/AV1 video and optional Opus/Vorbis audio. Files are validated using FFprobe; FFmpeg generates the JPEG thumbnail. Unsupported or invalid videos return `415`; missing server video tools return `503`. Originals and previews support HTTP byte ranges (`206`, or `416` for an unsatisfiable range), including `HEAD`, for browser playback and seeking. Originals are preserved without transcoding.
 
 ## Discovery and links
 

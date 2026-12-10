@@ -522,21 +522,28 @@ $('delete-selected').addEventListener('click', async () => {
 });
 
 $('nav-settings').addEventListener('click', async () => {
-  $('settings-message').textContent = ''; $('save-settings').disabled = true; $('upload-limit').disabled = true;
+  $('settings-message').textContent = ''; $('settings-message').classList.remove('error'); $('save-settings').disabled = true; $('upload-limit').disabled = true; $('unlimited-upload').disabled = true;
   $('settings').showModal();
   try {
     const settings = await api('/api/v1/settings');
-    state.maxUpload = settings.maxUploadBytes; $('upload-limit').value = settings.maxUploadBytes / 1048576;
-    $('save-settings').disabled = false; $('upload-limit').disabled = false;
-  } catch (error) { $('settings-message').textContent = error.message; }
+    state.maxUpload = settings.maxUploadBytes; $('unlimited-upload').checked = settings.maxUploadBytes === 0;
+    $('upload-limit').value = settings.maxUploadBytes ? settings.maxUploadBytes / 1048576 : 1024;
+    $('unlimited-upload').disabled = false; updateUploadLimitField(); $('save-settings').disabled = false;
+  } catch (error) { $('settings-message').textContent = error.message; $('settings-message').classList.add('error'); }
 });
 $('settings-close').addEventListener('click', () => $('settings').close());
 $('settings-form').addEventListener('submit', async event => {
-  event.preventDefault(); $('save-settings').disabled = true; $('settings-message').textContent = '';
+  event.preventDefault(); $('save-settings').disabled = true; $('settings-message').textContent = ''; $('settings-message').classList.remove('error');
   try {
-    const settings = await api('/api/v1/settings', { method: 'PUT', body: JSON.stringify({ maxUploadBytes: Number($('upload-limit').value) * 1048576 }) });
+    const settings = await api('/api/v1/settings', { method: 'PUT', body: JSON.stringify({ maxUploadBytes: $('unlimited-upload').checked ? 0 : Number($('upload-limit').value) * 1048576 }) });
     state.maxUpload = settings.maxUploadBytes;
     $('settings-message').textContent = settings.maxUploadBytes ? 'Upload limit saved.' : 'Saved. Uploads are unlimited.';
-  } catch (error) { $('settings-message').textContent = error.message; }
+  } catch (error) { $('settings-message').textContent = error.message; $('settings-message').classList.add('error'); }
   finally { $('save-settings').disabled = false; }
 });
+
+function updateUploadLimitField() {
+  const unlimited = $('unlimited-upload').checked;
+  $('upload-limit-field').hidden = unlimited; $('upload-limit').disabled = unlimited;
+}
+$('unlimited-upload').addEventListener('change', updateUploadLimitField);

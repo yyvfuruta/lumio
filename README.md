@@ -36,9 +36,9 @@ Storage and library status:
 - Disk usage, library statistics, and storage availability in the status panel.
 - JSON logs, health endpoints, and Kubernetes manifests.
 
-Images support JPEG, PNG, GIF, and HEIC up to 40 megapixels. HEIC originals are preserved, with JPEG thumbnails and previews for browser display. Videos support MP4 with H.264 video and optional AAC audio, or WebM with VP8/VP9/AV1 video and optional Opus/Vorbis audio. Playback depends on browser codec support; originals are preserved without transcoding.
+Images support JPEG, PNG, GIF, and HEIC up to 40 megapixels. HEIC originals are preserved, with JPEG thumbnails and previews for browser display. Videos support MP4 with H.264 or H.265/HEVC video and optional AAC audio, or WebM with VP8/VP9/AV1 video and optional Opus/Vorbis audio. Playback depends on browser codec support; originals are preserved without transcoding.
 
-Uploads have no size limit by default. Open **Settings** in the library menu to set a per-file limit in MiB for photos and videos; use `0` for unlimited. Changes are stored in PostgreSQL and apply immediately to all replicas and clients. Access uses the library administrator password. The timeline uses upload dates.
+Uploads have no size limit by default. Open **Settings** in the library menu to set a per-file limit in MiB for photos and videos; enable **No size limit** for unlimited uploads. Changes are stored in PostgreSQL and apply immediately to all replicas and clients. Access uses the library administrator password. The timeline uses upload dates.
 
 Lumio ships as a single binary with an embedded web interface. Video processing requires `ffmpeg` and `ffprobe` on the server PATH; container images include both.
 

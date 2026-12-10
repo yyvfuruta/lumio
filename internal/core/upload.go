@@ -12,7 +12,7 @@ import (
 	"strings"
 )
 
-var ErrMedia = errors.New("use a valid JPEG, PNG, GIF, or HEIC image up to 40 megapixels, or an MP4 (H.264/AAC) or WebM (VP8/VP9/AV1 with Opus/Vorbis) video")
+var ErrMedia = errors.New("use a valid JPEG, PNG, GIF, or HEIC image up to 40 megapixels, or an MP4 (H.264 or H.265/HEVC with AAC) or WebM (VP8/VP9/AV1 with Opus/Vorbis) video")
 var ErrTooLarge = errors.New("file exceeds the upload limit")
 var ErrVideoTools = errors.New("FFmpeg and FFprobe are required for video uploads")
 

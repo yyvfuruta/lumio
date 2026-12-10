@@ -101,6 +101,14 @@ func (a *API) upload(w http.ResponseWriter, r *http.Request) {
 		problem(w, 503, "another upload is in progress; try again")
 		return
 	}
+	// Large authenticated uploads must not inherit the server's two-minute deadline.
+	controller := http.NewResponseController(w)
+	for _, err := range []error{controller.SetReadDeadline(time.Time{}), controller.SetWriteDeadline(time.Time{})} {
+		if err != nil && !errors.Is(err, http.ErrNotSupported) {
+			internal(w, err)
+			return
+		}
+	}
 	limit, err := a.cfg.Settings.UploadLimit(r.Context())
 	if err != nil {
 		internal(w, err)
