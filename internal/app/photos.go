@@ -12,6 +12,10 @@ type timelineMonth = core.Month
 
 func validID(id string) bool { return core.ValidID(id) }
 func (a *App) addPhoto(ctx context.Context, name string, src io.Reader) (Photo, bool, error) {
-	return a.library.Upload(ctx, name, src, a.cfg.MaxUploadBytes)
+	limit, err := a.settings.UploadLimit(ctx)
+	if err != nil {
+		return Photo{}, false, err
+	}
+	return a.library.Upload(ctx, name, src, limit)
 }
 func (a *App) collectOne(ctx context.Context) (bool, error) { return a.library.Collect(ctx) }

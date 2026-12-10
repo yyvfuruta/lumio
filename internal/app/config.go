@@ -8,6 +8,7 @@ import (
 	"strconv"
 
 	"github.com/yyvfuruta/lumio/internal/adapters/objectstore"
+	"github.com/yyvfuruta/lumio/internal/core"
 )
 
 type Config struct {
@@ -41,9 +42,9 @@ func ConfigFromEnv() (Config, error) {
 	if err != nil {
 		return c, errors.New("LUMIO_SECURE_COOKIE must be true or false")
 	}
-	mb, err := strconv.ParseInt(env("LUMIO_MAX_UPLOAD_MB", "32"), 10, 64)
-	if err != nil || mb < 1 || mb > 256 {
-		return c, errors.New("LUMIO_MAX_UPLOAD_MB must be between 1 and 256")
+	mb, err := strconv.ParseInt(env("LUMIO_MAX_UPLOAD_MB", "0"), 10, 64)
+	if err != nil || mb < 0 || mb > core.MaxUploadMiB {
+		return c, errors.New("LUMIO_MAX_UPLOAD_MB must be between 0 and 2147483647 (0 means unlimited)")
 	}
 	c.Maintenance, err = strconv.ParseBool(env("LUMIO_MAINTENANCE", "true"))
 	if err != nil {

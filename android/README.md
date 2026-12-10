@@ -43,7 +43,7 @@ unsupported media can still be downloaded as unchanged originals.
 Uploads preserve the pending selection with persistent read permissions. After
 process termination, reopen **Envios** and retry. Completed files leave the queue,
 failures remain, and uncertain retries are deduplicated by the server. The gallery
-refreshes after uploads. The server's format/size limits apply (32 MiB by default).
+refreshes after uploads. The server's format/size limits apply (unlimited size by default, configurable in the web Settings menu).
 Timeline bounds and date groups use the device timezone, including DST changes.
 
 Originals and ZIPs stream to a location chosen in Android's Save dialog, without

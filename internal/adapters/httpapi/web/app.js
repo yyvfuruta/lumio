@@ -1,6 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const state = { photos: [], favorite: false, cursor: '', query: '', selected: -1, maxUpload: 32 << 20, uploading: false, loading: false, request: 0, view: 'photos', period: '', timelineRequest: 0, selection: new Set(), selecting: false, downloading: false, deleting: false, selectingAll: false, loadError: false };
+const state = { photos: [], favorite: false, cursor: '', query: '', selected: -1, maxUpload: 0, uploading: false, loading: false, request: 0, view: 'photos', period: '', timelineRequest: 0, selection: new Set(), selecting: false, downloading: false, deleting: false, selectingAll: false, loadError: false };
 const dayPhotos = new Map();
 let selectingDay = false, autoLoadFrame = 0;
 const selectionBusy = () => state.deleting || state.selectingAll || selectingDay;
@@ -19,7 +19,7 @@ async function api(path, options = {}) {
 }
 
 function status(message, error = false) { $('status').textContent = message; $('status').hidden = !message; $('status').classList.toggle('error', error); }
-function showLogin() { state.request++; state.selection.clear(); state.selecting = false; state.photos = []; $('gallery').replaceChildren(); $('viewer').close(); $('viewer-image').removeAttribute('src'); $('app').hidden = true; $('login-screen').hidden = false; $('password').focus(); }
+function showLogin() { state.request++; state.selection.clear(); state.selecting = false; state.photos = []; $('gallery').replaceChildren(); $('viewer').close(); $('settings').close(); $('viewer-image').removeAttribute('src'); $('app').hidden = true; $('login-screen').hidden = false; $('password').focus(); }
 function showApp() { $('login-screen').hidden = true; $('app').hidden = false; $('password').value = ''; }
 
 $('login-form').addEventListener('submit', async event => {
@@ -127,11 +127,13 @@ $('file-input').addEventListener('change', async () => {
   const files = [...$('file-input').files]; $('file-input').value = '';
   if (!files.length || state.uploading) return;
   state.uploading = true; $('upload-button').disabled = true; $('empty-upload').disabled = true;
+  try { state.maxUpload = (await api('/api/v1/settings')).maxUploadBytes; }
+  catch (error) { status(error.message, true); state.uploading = false; $('upload-button').disabled = false; $('empty-upload').disabled = false; return; }
   let added = 0, duplicates = 0; const errors = [];
   for (const [index, file] of files.entries()) {
     if ($('app').hidden) break;
     status(`Uploading ${index + 1} of ${files.length}: ${file.name}`);
-    if (file.size > state.maxUpload) { errors.push(`${file.name}: limit is ${sizeFormat(state.maxUpload)}.`); continue; }
+    if (state.maxUpload > 0 && file.size > state.maxUpload) { errors.push(`${file.name}: limit is ${sizeFormat(state.maxUpload)}.`); continue; }
     try {
       let data;
       for (let attempt = 0; attempt < 4; attempt++) {
@@ -200,11 +202,11 @@ $('help-close').addEventListener('click', () => $('help').close());
 document.addEventListener('keydown', event => {
   if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'a' &&
       !event.target.closest('input:not([type="checkbox"]), textarea, select, [contenteditable]') &&
-      !$('app').hidden && !$('help').open && !$('viewer').open && state.view === 'photos') {
+      !$('app').hidden && !$('help').open && !$('settings').open && !$('viewer').open && state.view === 'photos') {
     event.preventDefault(); selectAllPhotos(); return;
   }
   if (event.ctrlKey || event.metaKey || event.altKey || event.target.matches('input, textarea, select, [contenteditable]')) return;
-  if ($('app').hidden || $('help').open) return;
+  if ($('app').hidden || $('help').open || $('settings').open) return;
   if ($('viewer').open) {
     if (event.target.closest('video')) return;
     if (['h', 'ArrowLeft'].includes(event.key)) { event.preventDefault(); showPhoto(state.selected - 1); }
@@ -517,4 +519,24 @@ $('delete-selected').addEventListener('click', async () => {
       status(`${deleted.size} ${deleted.size === 1 ? 'file deleted' : 'files deleted'}.${failures.length ? '\n' + failures.join('\n') : ''}`, failures.length > 0);
     }
   } finally { state.deleting = false; renderSelection(); }
+});
+
+$('nav-settings').addEventListener('click', async () => {
+  $('settings-message').textContent = ''; $('save-settings').disabled = true; $('upload-limit').disabled = true;
+  $('settings').showModal();
+  try {
+    const settings = await api('/api/v1/settings');
+    state.maxUpload = settings.maxUploadBytes; $('upload-limit').value = settings.maxUploadBytes / 1048576;
+    $('save-settings').disabled = false; $('upload-limit').disabled = false;
+  } catch (error) { $('settings-message').textContent = error.message; }
+});
+$('settings-close').addEventListener('click', () => $('settings').close());
+$('settings-form').addEventListener('submit', async event => {
+  event.preventDefault(); $('save-settings').disabled = true; $('settings-message').textContent = '';
+  try {
+    const settings = await api('/api/v1/settings', { method: 'PUT', body: JSON.stringify({ maxUploadBytes: Number($('upload-limit').value) * 1048576 }) });
+    state.maxUpload = settings.maxUploadBytes;
+    $('settings-message').textContent = settings.maxUploadBytes ? 'Upload limit saved.' : 'Saved. Uploads are unlimited.';
+  } catch (error) { $('settings-message').textContent = error.message; }
+  finally { $('save-settings').disabled = false; }
 });

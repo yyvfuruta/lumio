@@ -38,7 +38,7 @@ Storage and library status:
 
 Images support JPEG, PNG, GIF, and HEIC up to 40 megapixels. HEIC originals are preserved, with JPEG thumbnails and previews for browser display. Videos support MP4 with H.264 video and optional AAC audio, or WebM with VP8/VP9/AV1 video and optional Opus/Vorbis audio. Playback depends on browser codec support; originals are preserved without transcoding.
 
-The default per-file upload limit is 32 MiB for both photos and videos, configurable up to 256 MiB. The timeline uses upload dates.
+Uploads have no size limit by default. Open **Settings** in the library menu to set a per-file limit in MiB for photos and videos; use `0` for unlimited. Changes are stored in PostgreSQL and apply immediately to all replicas and clients. Access uses the library administrator password. The timeline uses upload dates.
 
 Lumio ships as a single binary with an embedded web interface. Video processing requires `ffmpeg` and `ffprobe` on the server PATH; container images include both.
 
@@ -89,7 +89,7 @@ All application configuration is provided through environment variables.
 | `LUMIO_STORAGE_URL` | local directory | Storage backend URL |
 | `LUMIO_DATA_DIR` | `data` | Local directory when the storage URL is unset |
 | `LUMIO_SECURE_COOKIE` | `true` | HTTPS-only cookies; use `false` for local HTTP |
-| `LUMIO_MAX_UPLOAD_MB` | `32` | Per-file upload limit in MiB, from 1 to 256 |
+| `LUMIO_MAX_UPLOAD_MB` | `0` | Initial per-file upload limit in MiB; `0` means unlimited. A limit saved in Settings takes precedence. |
 | `LUMIO_MIGRATE_TO` | unset | Destination URL for storage migration |
 
 Storage URLs use `file:///data`, `s3://bucket?region=us-east-1`, `gs://bucket`, or `azblob://container`. Credentials follow the selected provider's environment variables or default credential chain. See the [storage guide](docs/storage.md) for configuration, migration, and backup instructions.

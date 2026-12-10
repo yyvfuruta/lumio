@@ -3,6 +3,7 @@ CREATE TABLE IF NOT EXISTS lumio_settings (
   id boolean PRIMARY KEY DEFAULT true CHECK (id),
   storage_url text NOT NULL
 );
+ALTER TABLE lumio_settings ADD COLUMN IF NOT EXISTS max_upload_bytes bigint CHECK (max_upload_bytes >= 0 AND max_upload_bytes <= 2251799812636672 AND max_upload_bytes % 1048576 = 0);
 CREATE TABLE IF NOT EXISTS lumio_photos (
   id text PRIMARY KEY CHECK (id ~ '^[a-f0-9]{64}$'),
   name text NOT NULL,

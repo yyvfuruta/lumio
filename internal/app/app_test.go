@@ -62,7 +62,7 @@ func TestConfig(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.HasPrefix(c.StorageURL, "file:///") || !c.SecureCookie || c.MaxUploadBytes != 32<<20 {
+	if !strings.HasPrefix(c.StorageURL, "file:///") || !c.SecureCookie || c.MaxUploadBytes != 0 {
 		t.Fatalf("unexpected defaults: %+v", c)
 	}
 	for _, raw := range []string{"http://bucket", "mem://", "s3://test?key=everything"} {

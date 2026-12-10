@@ -29,7 +29,7 @@ final class UploadModel {
     volatile String message = "Conecte seu servidor para começar.";
     volatile String detail = "";
     volatile int progress;
-    volatile long maxBytes = 32L << 20;
+    volatile long maxBytes = 0;
     volatile int libraryRevision, loginRevision;
     private volatile String base;
     private volatile String token;
@@ -127,7 +127,7 @@ final class UploadModel {
                     message = "Enviando " + (i + 1) + " de " + batch.size() + ": " + name;
                     notifyUI();
                     try {
-                        if (size > maxBytes) throw new Exception("excede o limite de " + (maxBytes >> 20) + " MiB do servidor");
+                        if (maxBytes > 0 && size > maxBytes) throw new Exception("excede o limite de " + (maxBytes >> 20) + " MiB do servidor");
                         try (InputStream in = context.getContentResolver().openInputStream(uri)) {
                             if (in == null) throw new Exception("arquivo indisponível");
                             LumioApi.Reply reply = api.upload(name, size, in, bytes -> {

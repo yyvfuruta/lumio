@@ -33,12 +33,19 @@ func (a *API) Handler() http.Handler {
 		w.Write([]byte("ok"))
 	})
 	mux.HandleFunc("GET /api/v1/sessions/current", func(w http.ResponseWriter, r *http.Request) {
-		jsonResponse(w, 200, map[string]any{"authenticated": a.authenticated(r), "maxUploadBytes": a.cfg.MaxUploadBytes})
+		limit, err := a.cfg.Settings.UploadLimit(r.Context())
+		if err != nil {
+			internal(w, err)
+			return
+		}
+		jsonResponse(w, 200, map[string]any{"authenticated": a.authenticated(r), "maxUploadBytes": limit})
 	})
 	mux.HandleFunc("POST /api/v1/sessions", a.login)
 	mux.HandleFunc("DELETE /api/v1/sessions/current", a.logout)
 	mux.HandleFunc("GET /api/v1/photos", a.protect(a.listPhotos))
 	mux.HandleFunc("GET /api/v1/photos/timeline", a.protect(a.timeline))
+	mux.HandleFunc("GET /api/v1/settings", a.protect(a.getSettings))
+	mux.HandleFunc("PUT /api/v1/settings", a.protect(a.saveSettings))
 	mux.HandleFunc("GET /api/v1/status", a.protect(a.status))
 	mux.HandleFunc("POST /api/v1/photo-archives", a.protect(a.createArchive))
 	mux.HandleFunc("GET /api/v1/photo-archives/{id}", a.protect(a.downloadArchive))
@@ -94,7 +101,14 @@ func (a *API) upload(w http.ResponseWriter, r *http.Request) {
 		problem(w, 503, "another upload is in progress; try again")
 		return
 	}
-	r.Body = http.MaxBytesReader(w, r.Body, a.cfg.MaxUploadBytes+(1<<20))
+	limit, err := a.cfg.Settings.UploadLimit(r.Context())
+	if err != nil {
+		internal(w, err)
+		return
+	}
+	if limit > 0 {
+		r.Body = http.MaxBytesReader(w, r.Body, limit+(1<<20))
+	}
 	reader, err := r.MultipartReader()
 	if err != nil {
 		problem(w, 400, "send multipart/form-data with one file in the photo field")
@@ -106,7 +120,7 @@ func (a *API) upload(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer part.Close()
-	p, duplicate, err := a.addPhoto(r.Context(), part.FileName(), part)
+	p, duplicate, err := a.library.Upload(r.Context(), part.FileName(), part, limit)
 	if err != nil {
 		var maxErr *http.MaxBytesError
 		if errors.Is(err, core.ErrTooLarge) || errors.As(err, &maxErr) {

@@ -23,6 +23,7 @@ type App struct {
 	repo     *postgres.Repository
 	library  *core.Library
 	accounts *core.Accounts
+	settings *core.Settings
 	handler  http.Handler
 	cancel   context.CancelFunc
 	workers  sync.WaitGroup
@@ -49,7 +50,8 @@ func New(cfg Config) (*App, error) {
 	a.repo = postgres.New(db, cfg.StorageURL)
 	a.library = core.NewLibrary(a.repo, objectstore.New(bucket), media.Processor{})
 	a.accounts = core.NewAccounts(a.repo, cfg.Password)
-	a.handler = httpapi.New(httpapi.Config{StorageURL: cfg.StorageURL, SecureCookie: cfg.SecureCookie, MaxUploadBytes: cfg.MaxUploadBytes}, a.library, a.accounts, a.repo.Ready)
+	a.settings = core.NewSettings(a.repo, cfg.MaxUploadBytes)
+	a.handler = httpapi.New(httpapi.Config{StorageURL: cfg.StorageURL, SecureCookie: cfg.SecureCookie, Settings: a.settings}, a.library, a.accounts, a.repo.Ready)
 	background, cancelWorker := context.WithCancel(context.Background())
 	a.cancel = cancelWorker
 	if cfg.Maintenance {

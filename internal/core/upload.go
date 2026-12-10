@@ -23,7 +23,8 @@ type Prepared struct {
 	Thumbnail, Preview []byte
 }
 
-// Processor receives the path of a private, bounded, temporary upload spool.
+// Processor receives the path of a private temporary upload spool.
+// The configured size limit, when nonzero, is enforced before processing.
 // Files exist only for the duration of this use case and never across requests.
 type Processor interface {
 	Prepare(context.Context, string) (Prepared, error)
@@ -37,11 +38,11 @@ func (l *Library) Upload(ctx context.Context, name string, src io.Reader, maxByt
 	defer os.Remove(f.Name())
 	defer f.Close()
 	hash := sha256.New()
-	n, err := io.Copy(io.MultiWriter(f, hash), io.LimitReader(src, maxBytes+1))
+	n, err := io.Copy(io.MultiWriter(f, hash), uploadReader(src, maxBytes))
 	if err != nil {
 		return Photo{}, false, err
 	}
-	if n > maxBytes {
+	if maxBytes > 0 && n > maxBytes {
 		return Photo{}, false, ErrTooLarge
 	}
 	if _, err := f.Seek(0, 0); err != nil {
@@ -60,4 +61,11 @@ func (l *Library) Upload(ctx context.Context, name string, src io.Reader, maxByt
 		return Photo{}, false, err
 	}
 	return l.Import(ctx, p, f, &thumb, &preview)
+}
+
+func uploadReader(src io.Reader, maxBytes int64) io.Reader {
+	if maxBytes > 0 {
+		return io.LimitReader(src, maxBytes+1)
+	}
+	return src
 }

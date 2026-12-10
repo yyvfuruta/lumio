@@ -28,6 +28,7 @@ func apiRoot(w http.ResponseWriter, r *http.Request) {
 		"self": {Href: "/api/v1", Method: "GET"}, "photos": {Href: "/api/v1/photos", Method: "GET"},
 		"sessions": {Href: "/api/v1/sessions", Method: "POST"}, "session": {Href: "/api/v1/sessions/current", Method: "GET"},
 		"logout": {Href: "/api/v1/sessions/current", Method: "DELETE"}, "status": {Href: "/api/v1/status", Method: "GET"},
+		"settings": {Href: "/api/v1/settings", Method: "GET"}, "updateSettings": {Href: "/api/v1/settings", Method: "PUT"},
 		"timeline": {Href: "/api/v1/photos/timeline", Method: "GET"}, "archives": {Href: "/api/v1/photo-archives", Method: "POST"},
 	}})
 }
